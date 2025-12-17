@@ -10,12 +10,12 @@
             left: -10px;
               bottom: -10px;
 
-  width: 520px;      /* размер фото */
+  width: 520px;      
   height: auto;
   
 
-  z-index: 1;        /* ниже панели, выше фона */
-  pointer-events: none; /* чтобы не мешало кнопкам */
+  z-index: 1;       
+  pointer-events: none; 
   transform: scaleX(-1);
 }
 
@@ -49,7 +49,7 @@
       position:relative;
     }
 
-    /* слои: ракета (1) < карточка (2) < салют (4) */
+    
     canvas{position:fixed; inset:0; pointer-events:none; z-index:4;}
 
     .wrap{width:min(820px, 92vw); padding:24px; position:relative; z-index:2;}
@@ -95,14 +95,13 @@
     }
     .chip b{color:#fff}
 
-    /* --- РАКЕТА (фото друга) --- */
-    /* ВАЖНО: положи картинку рядом с index.html и назови rocket.png */
+    
     #rocketWrap{
       position:fixed;
       left:0; top:0;
       width:0; height:0;
       pointer-events:none;
-      z-index:1; /* позади панели */
+      z-index:1; 
       display:none;
     }
     #rocketInner{
@@ -112,7 +111,7 @@
       transform-origin:center;
       filter: drop-shadow(0 10px 18px rgba(0,0,0,.45));
     }
-    /* шлейф */
+    
     #rocketTrail{
       position:absolute;
       left:50%;
@@ -132,7 +131,7 @@
       );
       mix-blend-mode: screen;
     }
-    /* маленькое “пламя” у ракеты */
+    
     #rocketFlame{
       position:absolute;
       left:50%;
@@ -160,10 +159,10 @@
   <img id="cornerPhoto" src="friend.png" alt="friend">
 
 
-  <!-- mp3 рядом с index.html -->
+  
   <audio id="bgm" src="birthday.mp3" loop></audio>
 
-  <!-- ракета (фото друга) -->
+  
   <div id="rocketWrap">
     <div id="rocketTrail"></div>
     <div id="rocketFlame"></div>
@@ -194,14 +193,14 @@
   </div>
 
   <script>
-    // --- параметры из ссылки: ?name=...&from=...&text=...
+    
     const params = new URLSearchParams(location.search);
     const setText = (id, value) => { if (value) document.getElementById(id).textContent = value; };
     setText("name", params.get("name"));
     setText("from", params.get("from"));
     if (params.get("text")) document.getElementById("text").textContent = params.get("text");
 
-    // --- конфетти/салют
+    
     const canvas = document.getElementById("fx");
     const ctx = canvas.getContext("2d");
     let W, H, parts = [], running = true;
@@ -240,7 +239,7 @@
     }
     tick();
 
-    // стартовый салют
+    
     burst(W*0.5, H*0.35, 220);
     setTimeout(()=>burst(W*0.25, H*0.45, 160), 250);
     setTimeout(()=>burst(W*0.75, H*0.45, 160), 420);
@@ -249,7 +248,7 @@
       burst(rand(W*0.25, W*0.75), rand(H*0.2, H*0.55), 220);
     });
 
-    // --- mp3 музыка
+    
     const audio = document.getElementById("bgm");
     const musicBtn = document.getElementById("music");
     audio.volume = 0.5;
@@ -264,7 +263,7 @@
       }
     });
 
-    // --- ракета (фото друга) летит справа-снизу влево-вверх, позади панели
+    
     const rocketBtn = document.getElementById("rocketBtn");
     const rocketWrap = document.getElementById("rocketWrap");
     const rocketInner = document.getElementById("rocketInner");
@@ -274,11 +273,11 @@
     let rocketAnim = null;
 
     function runRocket(){
-      // если уже летит — перезапустить
+      
       if (rocketAnim) rocketAnim.cancel();
 
-      const size = 170;      // примерный размер картинки (px)
-      const margin = 120;    // чтобы начинало/заканчивало за экраном
+      const size = 170;      
+      const margin = 120;    
 
       const startX = W + margin;
       const startY = H + margin;
@@ -286,19 +285,18 @@
       const endX = -margin;
       const endY = -margin;
 
-      // угол движения (для поворота шлейфа)
+      
       const angleRad = Math.atan2(endY - startY, endX - startX);
       const angleDeg = angleRad * 180 / Math.PI + 90;
 
       rocketWrap.style.display = "block";
 
-      // выставляем позицию и поворот элементов (шлейф должен смотреть “назад”)
-     // выставляем позицию и поворот элементов
+     
      rocketWrap.style.transform = `translate(${startX}px, ${startY}px)`;
-     // фото — как было (НЕ меняем направление)
+     
      rocketInner.style.transform =
         `translate(${-size/2}px, ${-size/2}px) rotate(${angleDeg}deg)`;
-     // шлейф и пламя — назад (минус translateX)
+     
   rocketTrail.style.transform =
   `translate(${-size/2}px, ${-size/2}px)
    scaleX(-1)
@@ -314,7 +312,7 @@ rocketFlame.style.transform =
 
 
 
-      // анимация полёта
+      
       rocketAnim = rocketWrap.animate(
         [
           { transform: `translate(${startX}px, ${startY}px)` },
@@ -339,3 +337,4 @@ rocketFlame.style.transform =
   </script>
 </body>
 </html>
+
