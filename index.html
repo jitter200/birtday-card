@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>С Днём Рождения!</title>
+  <style>
+    #cornerPhoto{
+          position: fixed;
+            left: -10px;
+              bottom: -10px;
+
+  width: 520px;      /* размер фото */
+  height: auto;
+  
+
+  z-index: 1;        /* ниже панели, выше фона */
+  pointer-events: none; /* чтобы не мешало кнопкам */
+  transform: scaleX(-1);
+}
+
+    #rocketTrail,
+    #rocketFlame,
+    #rocketInner {
+      position: absolute;
+    }
+    #rocketTrail {
+          z-index: 0;
+    }
+    #rocketFlame {
+          z-index: 1;
+    }
+    #rocketInner {
+          z-index: 2;
+    }
+
+    :root { --bg1:#0b1020; --bg2:#2a145f; --card:#0f1733cc; --txt:#f3f5ff; --mut:#b9c0ff; }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      color:var(--txt);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, #7c3aed55, transparent 60%),
+        radial-gradient(900px 500px at 80% 20%, #22d3ee44, transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, #f472b655, transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+      position:relative;
+    }
+
+    /* слои: ракета (1) < карточка (2) < салют (4) */
+    canvas{position:fixed; inset:0; pointer-events:none; z-index:4;}
+
+    .wrap{width:min(820px, 92vw); padding:24px; position:relative; z-index:2;}
+    .card{
+      position:relative;
+      background:var(--card);
+      border:1px solid #ffffff22;
+      border-radius:22px;
+      padding:28px 26px;
+      box-shadow:0 20px 60px #00000066;
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .glow{
+      position:absolute; inset:-2px;
+      background: conic-gradient(from 180deg, #22d3ee, #a78bfa, #f472b6, #22d3ee);
+      filter: blur(18px);
+      opacity:.22;
+      z-index:0;
+    }
+    .content{position:relative; z-index:1}
+    h1{margin:0 0 10px; font-size:clamp(28px, 5vw, 44px); letter-spacing:.2px}
+    .to{color:var(--mut); font-size:clamp(14px, 2.4vw, 16px); margin-bottom:18px}
+    .msg{font-size:clamp(16px, 2.8vw, 18px); line-height:1.55; margin:0 0 18px}
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+    button{
+      border:0; cursor:pointer;
+      padding:12px 14px;
+      border-radius:14px;
+      background:#ffffff14;
+      color:var(--txt);
+      font-weight:650;
+      transition:transform .08s ease, background .2s ease;
+    }
+    button:hover{background:#ffffff22}
+    button:active{transform:translateY(1px)}
+    .footer{margin-top:14px; color:#cfd5ff99; font-size:12px}
+    .chip{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:10px 12px; border-radius:14px;
+      border:1px solid #ffffff22; background:#0b122a66;
+      color:#dbe2ff;
+    }
+    .chip b{color:#fff}
+
+    /* --- РАКЕТА (фото друга) --- */
+    /* ВАЖНО: положи картинку рядом с index.html и назови rocket.png */
+    #rocketWrap{
+      position:fixed;
+      left:0; top:0;
+      width:0; height:0;
+      pointer-events:none;
+      z-index:1; /* позади панели */
+      display:none;
+    }
+    #rocketInner{
+      position:absolute;
+      width:170px;
+      height:auto;
+      transform-origin:center;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.45));
+    }
+    /* шлейф */
+    #rocketTrail{
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:420px;
+      height:40px;
+      transform-origin:100% 50%;
+      border-radius:999px;
+      filter: blur(8px);
+      opacity:.95;
+      background: linear-gradient(90deg,
+        rgba(255,255,255,0.0) 0%,
+        rgba(34,211,238,0.18) 15%,
+        rgba(167,139,250,0.28) 45%,
+        rgba(244,114,182,0.35) 70%,
+        rgba(255,255,255,0.55) 100%
+      );
+      mix-blend-mode: screen;
+    }
+    /* маленькое “пламя” у ракеты */
+    #rocketFlame{
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:55px;
+      height:18px;
+      transform-origin:100% 50%;
+      border-radius:999px;
+      filter: blur(3px);
+      opacity:.9;
+      background: radial-gradient(circle at 80% 50%,
+        rgba(255,255,255,0.9),
+        rgba(255,160,0,0.55),
+        rgba(255,0,150,0.0) 70%
+      );
+      mix-blend-mode: screen;
+      animation: flicker 120ms infinite alternate;
+      
+    }
+    @keyframes flicker { from{transform:scaleX(1)} to{transform:scaleX(1.12)} }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <img id="cornerPhoto" src="friend.png" alt="friend">
+
+
+  <!-- mp3 рядом с index.html -->
+  <audio id="bgm" src="birthday.mp3" loop></audio>
+
+  <!-- ракета (фото друга) -->
+  <div id="rocketWrap">
+    <div id="rocketTrail"></div>
+    <div id="rocketFlame"></div>
+    <img id="rocketInner" src="rocket.png" alt="rocket" />
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="glow"></div>
+      <div class="content">
+        <h1>С Днём Рождения, <span id="name">БРАТЕЛЛА</span>! 🎉</h1>
+        <div class="to">От: <span id="from">Саши</span></div>
+
+        <p class="msg" id="text">
+          Чтобы у тебя всё было четко и без кипиша! ✨
+        </p>
+
+        <div class="row">
+          <button id="boom">Запустить салют 🎆</button>
+          <button id="rocketBtn">Запустить ракету 🚀</button>
+          <button id="music">Музыка: выкл</button>
+          <span class="chip">🎂 <b id="date">16.12.2025</b></span>
+        </div>
+
+        <div class="footer">Кимпинтяо</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- параметры из ссылки: ?name=...&from=...&text=...
+    const params = new URLSearchParams(location.search);
+    const setText = (id, value) => { if (value) document.getElementById(id).textContent = value; };
+    setText("name", params.get("name"));
+    setText("from", params.get("from"));
+    if (params.get("text")) document.getElementById("text").textContent = params.get("text");
+
+    // --- конфетти/салют
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let W, H, parts = [], running = true;
+
+    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+    addEventListener("resize", resize); resize();
+
+    function rand(a,b){ return a + Math.random()*(b-a); }
+    function burst(x,y, n=160){
+      for(let i=0;i<n;i++){
+        const a = rand(0, Math.PI*2), s = rand(1.2, 6.4);
+        parts.push({
+          x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s,
+          g: rand(0.02, 0.06),
+          life: rand(55, 110),
+          r: rand(1, 3.2),
+          hue: rand(170, 330)
+        });
+      }
+    }
+
+    function tick(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=parts.length-1;i>=0;i--){
+        const p = parts[i];
+        p.vy += p.g;
+        p.x += p.vx; p.y += p.vy;
+        p.life -= 1;
+        ctx.beginPath();
+        ctx.fillStyle = `hsla(${p.hue}, 90%, 65%, ${Math.max(p.life/110,0)})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+        if(p.life<=0 || p.y>H+50) parts.splice(i,1);
+      }
+      if(running) requestAnimationFrame(tick);
+    }
+    tick();
+
+    // стартовый салют
+    burst(W*0.5, H*0.35, 220);
+    setTimeout(()=>burst(W*0.25, H*0.45, 160), 250);
+    setTimeout(()=>burst(W*0.75, H*0.45, 160), 420);
+
+    document.getElementById("boom").addEventListener("click", ()=>{
+      burst(rand(W*0.25, W*0.75), rand(H*0.2, H*0.55), 220);
+    });
+
+    // --- mp3 музыка
+    const audio = document.getElementById("bgm");
+    const musicBtn = document.getElementById("music");
+    audio.volume = 0.5;
+
+    musicBtn.addEventListener("click", async () => {
+      if (audio.paused) {
+        await audio.play();
+        musicBtn.textContent = "Музыка: вкл";
+      } else {
+        audio.pause();
+        musicBtn.textContent = "Музыка: выкл";
+      }
+    });
+
+    // --- ракета (фото друга) летит справа-снизу влево-вверх, позади панели
+    const rocketBtn = document.getElementById("rocketBtn");
+    const rocketWrap = document.getElementById("rocketWrap");
+    const rocketInner = document.getElementById("rocketInner");
+    const rocketTrail = document.getElementById("rocketTrail");
+    const rocketFlame = document.getElementById("rocketFlame");
+
+    let rocketAnim = null;
+
+    function runRocket(){
+      // если уже летит — перезапустить
+      if (rocketAnim) rocketAnim.cancel();
+
+      const size = 170;      // примерный размер картинки (px)
+      const margin = 120;    // чтобы начинало/заканчивало за экраном
+
+      const startX = W + margin;
+      const startY = H + margin;
+
+      const endX = -margin;
+      const endY = -margin;
+
+      // угол движения (для поворота шлейфа)
+      const angleRad = Math.atan2(endY - startY, endX - startX);
+      const angleDeg = angleRad * 180 / Math.PI + 90;
+
+      rocketWrap.style.display = "block";
+
+      // выставляем позицию и поворот элементов (шлейф должен смотреть “назад”)
+     // выставляем позицию и поворот элементов
+     rocketWrap.style.transform = `translate(${startX}px, ${startY}px)`;
+     // фото — как было (НЕ меняем направление)
+     rocketInner.style.transform =
+        `translate(${-size/2}px, ${-size/2}px) rotate(${angleDeg}deg)`;
+     // шлейф и пламя — назад (минус translateX)
+  rocketTrail.style.transform =
+  `translate(${-size/2}px, ${-size/2}px)
+   scaleX(-1)
+   rotate(${angleDeg}deg)
+   translateY(300px)
+   translateX(50px)`;
+
+rocketFlame.style.transform =
+  `translate(${-size/2}px, ${-size/2}px)
+   scaleX(-1)
+   rotate(${angleDeg}deg)
+   translateX(20px)`;
+
+
+
+      // анимация полёта
+      rocketAnim = rocketWrap.animate(
+        [
+          { transform: `translate(${startX}px, ${startY}px)` },
+          { transform: `translate(${endX}px, ${endY}px)` }
+        ],
+        {
+          duration: 3000,
+          easing: "cubic-bezier(.15,.75,.2,1)",
+          fill: "forwards"
+        }
+      );
+
+      rocketAnim.onfinish = () => {
+        rocketWrap.style.display = "none";
+        rocketAnim = null;
+      };
+    }
+
+    rocketBtn.addEventListener("click", () => {
+      runRocket();
+    });
+  </script>
+</body>
+</html>
